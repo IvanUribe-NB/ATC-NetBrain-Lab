@@ -1,0 +1,54 @@
+{
+  "name": "ATC new customer service",
+  "description": "Generate proposed configurations for NetBrain What-If.",
+  "spec": [
+    {
+      "question_name": "Service name",
+      "question_description": "Use letters, numbers, spaces, hyphens or underscores.",
+      "required": true,
+      "type": "text",
+      "variable": "service_name",
+      "default": "ATC Customer Service",
+      "choices": "",
+      "min": 1,
+      "max": 48,
+      "new_question": false
+    },
+    {
+      "question_name": "Customer subnet (CIDR)",
+      "question_description": "Enter an IPv4 /24 network address in CIDR notation.",
+      "required": true,
+      "type": "text",
+      "variable": "customer_prefix",
+      "default": "",
+      "choices": "",
+      "min": 10,
+      "max": 18,
+      "new_question": false
+    },
+    {
+      "question_name": "Attachment device",
+      "question_description": "Select the switch for this service.",
+      "required": true,
+      "type": "text",
+      "variable": "attachment_device",
+      "default": "",
+      "choices": "",
+      "min": 1,
+      "max": 64,
+      "new_question": false
+    },
+    {
+      "question_name": "Attachment interface",
+      "question_description": "Select the interface for this service.",
+      "required": true,
+      "type": "text",
+      "variable": "attachment_interface",
+      "default": "",
+      "choices": "",
+      "min": 1,
+      "max": 64,
+      "new_question": false
+    }
+  ]
+}

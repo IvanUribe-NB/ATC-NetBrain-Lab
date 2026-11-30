@@ -1,0 +1,29 @@
+---
+# Illustrative values for local rendering only.
+atc_lab:
+  attachment:
+    device: CAT9Kv-D
+    interface: GigabitEthernet1/0/7
+    isis_process: sda-fabric
+  client_1_prefix: 172.31.20.0/24
+  client_2_prefix: 172.31.21.0/24
+  origins:
+    CAT9Kv-A:
+      asn: 65001
+      route_map: NB-DEMO-CUSTOMER-ORIGIN
+      prefix_list: NB-DEMO-CUSTOMER-ORIGIN
+      new_sequence: 40
+    CAT9Kv-B:
+      asn: 65001
+      route_map: NB-DEMO-CUSTOMER-ORIGIN
+      prefix_list: NB-DEMO-CUSTOMER-ORIGIN
+      new_sequence: 40
+  exports:
+    R1:
+      prefix_list: ATC-CUSTOMER-EXPORT
+      client_2_sequence: 20
+      new_sequence: 30
+    R2:
+      prefix_list: ATC-CUSTOMER-EXPORT
+      client_2_sequence: 20
+      new_sequence: 30

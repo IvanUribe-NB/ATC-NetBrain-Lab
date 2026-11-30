@@ -1,0 +1,5 @@
+---
+service_name: ATC Customer Service
+customer_prefix: 172.31.40.0/24
+attachment_device: CAT9Kv-D
+attachment_interface: GigabitEthernet1/0/7

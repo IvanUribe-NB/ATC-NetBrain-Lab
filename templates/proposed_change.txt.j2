@@ -1,0 +1,36 @@
+! ATC lab | Proposed configuration for NetBrain What-If
+! Service: {{ service_name | trim }}
+! Subnet: {{ atc_addressing.prefix }}
+! Gateway: {{ atc_addressing.gateway }}
+{% for device in ([atc_lab.attachment.device] + (atc_lab.origins.keys() | list) + (atc_lab.exports.keys() | list)) | unique | list %}
+{% set origin = atc_lab.origins.get(device) %}
+{% set export = atc_lab.exports.get(device) %}
+!
+! Device: {{ device }}
+{% if device == atc_lab.attachment.device %}
+interface {{ atc_lab.attachment.interface }}
+ description {{ service_name | trim | replace(' ', '-') }}
+ no switchport
+ ip address {{ atc_addressing.gateway }} {{ atc_addressing.netmask }}
+ ip router isis {{ atc_lab.attachment.isis_process }}
+ no shutdown
+ exit
+!
+router isis {{ atc_lab.attachment.isis_process }}
+ passive-interface {{ atc_lab.attachment.interface }}
+ exit
+{% endif %}
+{% if origin and (not export or origin.prefix_list != export.prefix_list) %}
+ip prefix-list {{ origin.prefix_list }} seq {{ origin.new_sequence }} permit {{ atc_addressing.prefix }}
+{% endif %}
+{% if export %}
+ip prefix-list {{ export.prefix_list }} seq {{ export.new_sequence }} permit {{ atc_addressing.prefix }}
+no ip prefix-list {{ export.prefix_list }} seq {{ export.client_2_sequence }} permit {{ atc_lab.client_2_prefix }}
+{% endif %}
+{% if origin %}
+!
+router bgp {{ origin.asn }}
+ network {{ atc_addressing.network }} mask {{ atc_addressing.netmask }} route-map {{ origin.route_map }}
+ exit
+{% endif %}
+{% endfor %}

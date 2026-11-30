@@ -1,0 +1,39 @@
+! ATC lab | Proposed configuration for NetBrain What-If
+! Service: ATC Customer Service
+! Subnet: 172.31.40.0/24
+! Gateway: 172.31.40.1
+!
+! Device: CAT9Kv-D
+interface GigabitEthernet1/0/7
+ description ATC-Customer-Service
+ no switchport
+ ip address 172.31.40.1 255.255.255.0
+ ip router isis sda-fabric
+ no shutdown
+ exit
+!
+router isis sda-fabric
+ passive-interface GigabitEthernet1/0/7
+ exit
+!
+! Device: CAT9Kv-A
+ip prefix-list NB-DEMO-CUSTOMER-ORIGIN seq 40 permit 172.31.40.0/24
+!
+router bgp 65001
+ network 172.31.40.0 mask 255.255.255.0 route-map NB-DEMO-CUSTOMER-ORIGIN
+ exit
+!
+! Device: CAT9Kv-B
+ip prefix-list NB-DEMO-CUSTOMER-ORIGIN seq 40 permit 172.31.40.0/24
+!
+router bgp 65001
+ network 172.31.40.0 mask 255.255.255.0 route-map NB-DEMO-CUSTOMER-ORIGIN
+ exit
+!
+! Device: R1
+ip prefix-list ATC-CUSTOMER-EXPORT seq 30 permit 172.31.40.0/24
+no ip prefix-list ATC-CUSTOMER-EXPORT seq 20 permit 172.31.21.0/24
+!
+! Device: R2
+ip prefix-list ATC-CUSTOMER-EXPORT seq 30 permit 172.31.40.0/24
+no ip prefix-list ATC-CUSTOMER-EXPORT seq 20 permit 172.31.21.0/24
