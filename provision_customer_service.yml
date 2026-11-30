@@ -1,0 +1,88 @@
+---
+- name: Generate a proposed ATC customer service change
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars_files:
+    - vars/atc_lab.yml
+
+  tasks:
+    - name: Require a configured ATC baseline
+      ansible.builtin.assert:
+        that:
+          - atc_lab.attachment.device | length > 0
+          - atc_lab.attachment.interface | length > 0
+          - atc_lab.attachment.isis_process | length > 0
+          - atc_lab.client_1_prefix | length > 0
+          - atc_lab.client_2_prefix | length > 0
+          - atc_lab.origins | length > 0
+          - atc_lab.exports | length == 2
+        fail_msg: Configure the ATC attachment, client prefixes, and both export paths in vars/atc_lab.yml.
+        quiet: true
+
+    - name: Validate the service name
+      ansible.builtin.assert:
+        that:
+          - service_name is defined
+          - service_name is string
+          - service_name is match('^[A-Za-z0-9][A-Za-z0-9 _-]{0,47}\Z')
+        fail_msg: >-
+          Enter a service name of 1 to 48 characters. Start with a letter or
+          number and use only letters, numbers, spaces, underscores or hyphens.
+        quiet: true
+
+    - name: Validate the attachment device and interface
+      ansible.builtin.assert:
+        that:
+          - attachment_device is defined
+          - attachment_device is string
+          - attachment_device == atc_lab.attachment.device
+          - attachment_interface is defined
+          - attachment_interface == atc_lab.attachment.interface
+        fail_msg: Select a supported ATC device and its matching interface.
+        quiet: true
+
+    - name: Calculate IPv4 service addressing
+      ansible.builtin.set_fact:
+        atc_addressing: >-
+          {{ customer_prefix | default('') |
+             atc_service_addressing([atc_lab.client_1_prefix, atc_lab.client_2_prefix]) }}
+
+    - name: Validate export policy sequence numbers
+      ansible.builtin.assert:
+        that:
+          - item.value.client_2_sequence is integer
+          - item.value.new_sequence is integer
+          - item.value.client_2_sequence > 0
+          - item.value.new_sequence > 0
+          - item.value.client_2_sequence != item.value.new_sequence
+        fail_msg: "Set distinct positive Client 2 and new-service sequences for {{ item.key }}."
+        quiet: true
+      loop: "{{ atc_lab.exports | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
+
+    - name: Render the proposed device configurations
+      ansible.builtin.set_fact:
+        atc_proposed_change: "{{ lookup('ansible.builtin.template', 'templates/proposed_change.txt.j2') }}"
+
+    - name: Show the service summary
+      ansible.builtin.debug:
+        msg: "{{ atc_proposed_change.split('\n! Device: ')[0].splitlines() }}"
+
+    - name: Show proposed configuration by device
+      ansible.builtin.debug:
+        msg: "{{ ('! Device: ' ~ device_block).splitlines() }}"
+      loop: "{{ atc_proposed_change.split('\n! Device: ')[1:] }}"
+      loop_control:
+        loop_var: device_block
+        label: "{{ device_block.splitlines()[0] }}"
+
+    - name: Record the proposed configuration as a job artifact
+      ansible.builtin.set_stats:
+        data:
+          proposed_change_filename: "ATC-Proposed-Change-{{ service_name | trim | replace(' ', '-') }}.txt"
+          proposed_change_text: "{{ atc_proposed_change }}"
+        aggregate: false
+        per_host: false
