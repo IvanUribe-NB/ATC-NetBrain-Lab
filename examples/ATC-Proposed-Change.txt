@@ -32,8 +32,8 @@ router bgp 65001
 !
 ! Device: R1
 ip prefix-list ATC-CUSTOMER-EXPORT seq 30 permit 172.31.40.0/24
-no ip prefix-list ATC-CUSTOMER-EXPORT seq 20 permit 172.31.21.0/24
+no ip prefix-list ATC-CUSTOMER-EXPORT seq 20 permit 172.31.4.0/24
 !
 ! Device: R2
 ip prefix-list ATC-CUSTOMER-EXPORT seq 30 permit 172.31.40.0/24
-no ip prefix-list ATC-CUSTOMER-EXPORT seq 20 permit 172.31.21.0/24
+no ip prefix-list ATC-CUSTOMER-EXPORT seq 20 permit 172.31.4.0/24

@@ -1,12 +1,12 @@
 ---
-# Illustrative values for local rendering only.
+# Confirmed client subnets with illustrative attachment and BGP settings.
 atc_lab:
   attachment:
     device: CAT9Kv-D
     interface: GigabitEthernet1/0/7
     isis_process: sda-fabric
-  client_1_prefix: 172.31.20.0/24
-  client_2_prefix: 172.31.21.0/24
+  client_1_prefix: 172.31.2.0/24
+  client_2_prefix: 172.31.4.0/24
   origins:
     CAT9Kv-A:
       asn: 65001

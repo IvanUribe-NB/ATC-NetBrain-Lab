@@ -1,12 +1,12 @@
 ---
-# Populate with the verified live baseline before enabling the AAP job.
+# Complete the attachment and BGP fields with the verified live baseline.
 # See examples/lab-baseline.yml for the supported structure.
 atc_lab:
   attachment:
     device: ""
     interface: ""
     isis_process: ""
-  client_1_prefix: ""
-  client_2_prefix: ""
+  client_1_prefix: 172.31.2.0/24
+  client_2_prefix: 172.31.4.0/24
   origins: {}
   exports: {}

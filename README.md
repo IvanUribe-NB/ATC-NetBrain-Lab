@@ -6,7 +6,7 @@ The lab simulates a policy generated from an incomplete service inventory. The p
 
 ## Configure the ATC baseline
 
-Populate `vars/atc_lab.yml` from the live lab. The shipped file is intentionally empty. `examples/lab-baseline.yml` shows the structure with illustrative values.
+The ATC workstation subnets are Client 1 on `172.31.2.0/24` and Client 2 on `172.31.4.0/24`. In an existing AAP project, merge these two values into the populated `vars/atc_lab.yml`. For a new project, complete the remaining fields from the live lab. The attachment and BGP values in `examples/lab-baseline.yml`, including prefix-list names and sequence numbers, are illustrative.
 
 | Setting | What to enter |
 |---|---|
@@ -46,11 +46,11 @@ Use the file when the command succeeds. On standalone controller or AWX, the job
 
 ## Hand off to NetBrain
 
-Attach the output and give Change Agent the verified upstream source and both client IPs.
+Attach the output and give Change Agent the verified upstream source and both workstation IPs. Use a Client 1 IP in `172.31.2.0/24` and a Client 2 IP in `172.31.4.0/24`.
 
 > Run a pre-change What-If analysis on the attached candidate. From [source IP], both [Client 1 IP] and [Client 2 IP] are currently reachable. Check whether both paths would remain reachable and whether the new service prefix would be advertised. Inspect the BGP export policy on both upstream paths and check for alternate or covering routes. Identify any affected existing service and provide the evidence and your Go/No-Go recommendation. Do not execute the change.
 
-The expected finding is lost upstream reachability to Client 2, with Client 1 serving as the control. That outcome depends on the live policies and paths.
+Expect a No-Go if the proposal removes the active permits for `172.31.4.0/24` on both upstream paths and no alternate or covering route preserves reachability. Client 1 on `172.31.2.0/24` serves as the control.
 
 ## Try the generator locally
 
